@@ -6,3 +6,6 @@ ipykernel==6.29.5
 numpy==1.26.4
 matplotlib
 seaborn
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+pydantic==2.10.2
