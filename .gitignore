@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+.env
+.env.*
+!.env.example
+data/
+models/
+artifacts/
+outputs/
+*.pkl
+*.joblib
+*.pyc
+.DS_Store
+.idea/
+.vscode/
