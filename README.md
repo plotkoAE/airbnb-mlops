@@ -46,6 +46,17 @@ jupyter lab
 
 Для оценки качества используются MAE, RMSE и R2.
 
+
+## sklearn Pipeline
+
+Ноутбук: `notebooks/02_pipeline.ipynb`.
+
+Предобработка признаков и RandomForestRegressor объединены в единый Pipeline.
+
+Обученный Pipeline сохраняется в `models/model.pkl` через pickle.
+Проверяется совпадение предсказаний до и после сохранения модели.
+
+
 TODO
 ....
 дополнить по ходу работы над проектом
