@@ -1,15 +1,37 @@
 # Airbnb MLOps
 
-Курсовой проект ML/DLOps, НИУ ВШЭ.
+Учебный проект по курсу ML/DLOps, НИУ ВШЭ
 
-Данные: Inside Airbnb.
+## Задача проекта
 
-Задача: предсказание стоимости аренды жилья
+Предсказание стоимости аренды жилья в Лондоне на данных Inside Airbnb
+
+Целевая переменная: price
+
+Модель: RandomForestRegressor
+
+## Структура проекта
+
+```text
+airbnb-mlops/
+    notebooks/
+        01_read_data.ipynb
+        01_training.ipynb
+        02_pipeline.ipynb
+    src/
+        train.py
+        api.py
+    Dockerfile.train
+    Dockerfile.api
+    compose.yaml
+    requirements.txt
+    .gitignore
+    README.md
+```
+
 ## Окружение
 
-Python 3.11
-
-Создание окружения:
+Python 3.11.
 
 ```bash
 conda create -n airbnb-mlops python=3.11 -y
@@ -19,64 +41,137 @@ python -m pip install -r requirements.txt
 
 ## Источник данных
 
-Данные Inside Airbnb хранятся в S3.
+Данные хранятся в S3 (Yandex Object Storage)
 
-Для подключения используется две переменные: `KEY_ID` и `ACCESS_KEY`.
-from secretkeys import ACCESS_KEY, KEY_ID
-В Git secretkeys.py не передается
+Для работы с ноутбуками необходимо создать локальный файл secretkeys.py в корне проекта с переменными KEY_ID и ACCESS_KEY
 
-## Чтение данных
+Для запуска Docker необходимо создать файл .env:
 
-Запуск Jupyter:
+```dotenv
+S3_BUCKET=mlops26-course-bucket
+S3_KEY=prepared/listings.csv
+S3_ENDPOINT=https://storage.yandexcloud.net
+AWS_ACCESS_KEY_ID=YOUR_ACCESS_KEY
+AWS_SECRET_ACCESS_KEY=YOUR_SECRET_KEY
+```
+
+Файлы с ключами исключены из Git
+
+## Ноутбуки
+
+Запуск Jupyter из корня проекта:
 
 ```bash
 jupyter lab
 ```
 
-Ноутбук: `notebooks/01_read_data.ipynb`.
+Порядок выполнения:
 
-При недоступности S3 происходит чтение локальной копии данных из `data/train.csv`.
+1. 01_read_data.ipynb: чтение данных из S3 с возможностью использования локальной копии.
+2. 01_training.ipynb: анализ данных, предобработка и сравнение моделей LinearRegression и RandomForestRegressor.
+3. 02_pipeline.ipynb: создание sklearn Pipeline, обучение и сохранение модели через pickle.
 
+## Результаты обучения
 
-## Обучение модели
+| Метрика | Значение |
+|---|---:|
+| MAE | 62.13 |
+| RMSE | 257.77 |
+| R2 | 0.4901 |
 
-Ноутбук: `notebooks/01_training.ipynb`.
+Предобработка обучается только на train. Выбросы целевой переменной удаляются только из обучающей выборки
 
-Выполнены анализ данных, предобработка признаков и обучение двух моделей: LinearRegression и RandomForestRegressor.
+## Docker Compose
 
-Для оценки качества используются MAE, RMSE и R2.
+Проект содержит два сервиса:
 
+* train: чтение данных, обучение Pipeline, расчет метрик и сохранение модели
+* api: загрузка обученной модели и получение предсказаний через FastAPI
 
-## sklearn Pipeline
+Модель хранится в общем именованном томе models_volume по пути /app/models/model.pkl
 
-Ноутбук: `notebooks/02_pipeline.ipynb`.
+API запускается после успешного завершения обучения
 
-Предобработка признаков и RandomForestRegressor объединены в единый Pipeline.
+## Запуск
 
-Обученный Pipeline сохраняется в `models/model.pkl` через pickle.
-Проверяется совпадение предсказаний до и после сохранения модели.
-
-
-## Docker Batch
-
-Скрипт `src/train.py` выполняет чтение данных из S3, обучение Pipeline и расчет метрик.
-
-Запуск обучения:
+Из корня проекта при запущенном Docker Desktop:
 
 ```bash
 docker compose up --build
 ```
 
-Настройки подключения к S3 передаются через файл `.env`.
+Проверка состояния контейнеров из другого терминала:
 
-Обученная модель сохраняется в `models_volume` по пути `/app/models/model.pkl`.
+```bash
+docker compose ps -a
+```
 
-Результаты обучения:
+После обучения контейнер train завершается с кодом 0. Контейнер api продолжает работать.
 
-* MAE: 62.13
-* RMSE: 257.77
-* R2: 0.4901
+## Проверка API
 
-TODO
-....
-дополнить по ходу работы над проектом
+Проверка состояния сервиса:
+
+```bash
+curl http://localhost:8000/health
+```
+
+Ответ:
+
+```json
+{"status":"ok","model_loaded":true}
+```
+
+Пример запроса на предсказание:
+
+```bash
+curl -i http://localhost:8000/predict \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "latitude": 51.5074,
+    "longitude": -0.1278,
+    "accommodates": 2,
+    "bathrooms": 1,
+    "bedrooms": 1,
+    "beds": 1,
+    "minimum_nights": 2,
+    "neighbourhood_cleansed": "Westminster",
+    "property_type": "Entire rental unit",
+    "room_type": "Entire home/apt"
+  }'
+```
+
+Пример полученного ответа:
+
+```json
+{"price":341.56136666666666}
+```
+
+Проверка некорректного запроса:
+
+```bash
+curl -i http://localhost:8000/predict \
+  -H 'Content-Type: application/json' \
+  -d '{}'
+```
+
+Ожидаемый код ответа: 422.
+
+Интерактивная документация Swagger:
+
+http://localhost:8000/docs
+
+## Остановка
+
+```bash
+docker compose down
+```
+
+Обученная модель остается в именованном томе.
+
+## Повторное обучение
+
+```bash
+docker compose down
+docker compose up --build
+```
