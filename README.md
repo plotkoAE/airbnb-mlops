@@ -4,7 +4,38 @@
 
 Данные: Inside Airbnb.
 
-Задача: предсказание стоимости аренды жилья.
+Задача: предсказание стоимости аренды жилья
+## Окружение
+
+Python 3.11
+
+Создание окружения:
+
+```bash
+conda create -n airbnb-mlops python=3.11 -y
+conda activate airbnb-mlops
+python -m pip install -r requirements.txt
+```
+
+## Источник данных
+
+Данные Inside Airbnb хранятся в S3.
+
+Для подключения используется две переменные: `KEY_ID` и `ACCESS_KEY`.
+from secretkeys import ACCESS_KEY, KEY_ID
+В Git secretkeys.py не передается
+
+## Чтение данных
+
+Запуск Jupyter:
+
+```bash
+jupyter lab
+```
+
+Ноутбук: `notebooks/01_read_data.ipynb`.
+
+При недоступности S3 происходит чтение локальной копии данных из `data/train.csv`.
 
 TODO
 ....
