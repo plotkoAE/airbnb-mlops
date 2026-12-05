@@ -1,0 +1,17 @@
+# используем легкий образ python
+FROM python:3.11-slim
+
+# устанавливаем рабочую директорию
+WORKDIR /app
+
+# копируем общий файл зависимостей
+COPY requirements.txt .
+
+# устанавливаем зависимости
+RUN pip install --no-cache-dir -r requirements.txt
+
+# копируем скрипт обучения
+COPY src/train.py src/train.py
+
+# команда запуска
+CMD python src/train.py
