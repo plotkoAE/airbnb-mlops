@@ -16,3 +16,7 @@ outputs/
 .idea/
 .vscode/
 secretkeys.py
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db*

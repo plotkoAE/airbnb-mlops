@@ -9,3 +9,7 @@ seaborn
 fastapi==0.115.5
 uvicorn[standard]==0.32.1
 pydantic==2.10.2
+mlflow==2.22.2
+python-dotenv==1.1.1
+SQLAlchemy==2.0.41
+--only-binary=cryptography
