@@ -30,6 +30,10 @@ airbnb-mlops/
         test_data.py
         test_pipeline.py
         test_api.py
+    examples/
+        baseline.csv
+        new.csv
+    app.py
     pytest.ini
     Dockerfile.train
     Dockerfile.api
@@ -259,3 +263,24 @@ GitHub Actions запускает [Tests](.github/workflows/tests.yml).
 Для ускорения повторных запусков сохраняется кэш скачанных пакетов pip.
 
 Результаты в [Actions → Tests](https://github.com/plotkoAE/airbnb-mlops/actions/workflows/tests.yml).
+
+## ДЗ2. Сравнение прогнозов в Streamlit (мониторинг)
+
+Из корня проекта в окружении Python 3.11 выполните
+
+```bash
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+По умолчанию дашборд опказывает прогноз выбранной нами модели на данных за июнь
+и сентябрь. В `examples/` лежат копии `baseline.csv` и `new.csv`
+
+Можно выбрать «Свои CSV» на панели
+и загрузить базовую и тем новую выборки. В каждом файле нужна
+колонка `prediction` с ценой в фунтах за ночь. Одна строка соответствует
+одному прогнозу. 
+
+Визуализации показывают новую выборку и разницу с базовой. На первом графике
+можно изменить ширину ценовых интервалов. На втором видна разница долей
+в процентных пунктах по фиксированным сегментам из ноутбука.
