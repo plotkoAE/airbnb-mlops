@@ -20,3 +20,5 @@ secretkeys.py
 mlruns/
 mlartifacts/
 mlflow.db*
+# Pytest
+.pytest_cache/
