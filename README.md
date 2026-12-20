@@ -22,6 +22,12 @@ airbnb-mlops/
     src/
         train.py
         api.py
+    tests/
+        conftest.py
+        test_data.py
+        test_pipeline.py
+        test_api.py
+    pytest.ini
     Dockerfile.train
     Dockerfile.api
     compose.yaml
@@ -220,3 +226,20 @@ jupyter lab notebooks/03_mlflow.ipynb
     - `mlflow.db` и `mlruns/` содержат историю экспериментов и артефакты
     - `outputs/baseline.csv` и `outputs/new.csv` содержат прогнозы выбранной модели за июнь и сентябрь в колонке `prediction`
 
+## ДЗ2. Тестирование
+
+Из корня проекта в активированном окружении выполните
+
+```bash
+python -m pip install -r requirements.txt
+pytest
+```
+
+Для тестов достаточно нескольких примеров объявлений из `tests/conftest.py`.
+Файл `.env`, доступ к S3 и Docker не нужны.
+
+- `test_data.py` проверяет чтение CSV, подготовку признаков и целевой переменной. Вместо ответа S3 передается CSV из памяти
+ - `test_pipeline.py` проверяет обработку пропусков и нового района, количество прогнозов и совпадение прогнозов после сохранения и загрузки модели
+ - `test_api.py` отправляет запросы на `POST /predict` через FastAPI TestClient и проверяет цену и ответ на запрос без обязательного поля
+
+В тестах обучаем лес из пяти деревьев.
