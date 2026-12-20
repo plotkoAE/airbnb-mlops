@@ -14,6 +14,9 @@
 
 ```text
 airbnb-mlops/
+    .github/
+        workflows/
+            tests.yml
     notebooks/
         01_read_data.ipynb
         01_training.ipynb
@@ -243,3 +246,16 @@ pytest
  - `test_api.py` отправляет запросы на `POST /predict` через FastAPI TestClient и проверяет цену и ответ на запрос без обязательного поля
 
 В тестах обучаем лес из пяти деревьев.
+
+## ДЗ2. Запуск тестов в GitHub Actions
+
+При каждом push, открытии Pull Request и добавлении в него новых коммитов
+GitHub Actions запускает [Tests](.github/workflows/tests.yml).
+
+- на Ubuntu создается окружение `airbnb-mlops` с Python 3.11
+- GitHub Actions устанавливает зависимости из `requirements.txt`
+- запускает `python -m pytest -v`
+
+Для ускорения повторных запусков сохраняется кэш скачанных пакетов pip.
+
+Результаты в [Actions → Tests](https://github.com/plotkoAE/airbnb-mlops/actions/workflows/tests.yml).
